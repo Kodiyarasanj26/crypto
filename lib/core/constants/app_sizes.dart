@@ -20,7 +20,7 @@ abstract final class AppSizes {
   static const double coinIconMd = 38.0;
   static const double sparklineWidth = 64.0;
   static const double sparklineHeight = 28.0;
-  static const double chartHeight = 240.0;
+  static const double chartHeight = 264.0;
   static const double borderWidth = 1.0;
   static const double dominanceBarHeight = 12.0;
   static const double supplyBarHeight = 8.0;

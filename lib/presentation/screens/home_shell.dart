@@ -1,9 +1,9 @@
 import 'package:crypto_currency/core/constants/app_strings.dart';
 import 'package:crypto_currency/presentation/blocs/theme/theme_cubit.dart';
+import 'package:crypto_currency/presentation/screens/compare_coins_screen.dart';
 import 'package:crypto_currency/presentation/screens/market_stats_screen.dart';
 import 'package:crypto_currency/presentation/screens/markets_screen.dart';
 import 'package:crypto_currency/presentation/screens/watchlist_screen.dart';
-import 'package:crypto_currency/presentation/widgets/api_key_vault_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -36,10 +36,15 @@ class _HomeShellState extends State<HomeShell> {
         title: Text(titles[_currentIndex]),
         actions: [
           IconButton(
-            onPressed: () => ApiKeyVaultDialog.show(context),
-            tooltip: AppStrings.apiKeyVaultTitle,
-            icon: const Icon(Icons.vpn_key_outlined),
+            onPressed: () => CompareCoinsScreen.open(context),
+            tooltip: AppStrings.compareTitle,
+            icon: const Icon(Icons.compare_arrows_rounded),
           ),
+          // IconButton(
+          //   onPressed: () => ApiKeyVaultDialog.show(context),
+          //   tooltip: AppStrings.apiKeyVaultTitle,
+          //   icon: const Icon(Icons.vpn_key_outlined),
+          // ),
           IconButton(
             onPressed: () => context.read<ThemeCubit>().toggleTheme(),
             tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',

@@ -16,6 +16,7 @@ class CoinListTile extends StatelessWidget {
     required this.onTap,
     required this.onWatchlistTap,
     this.showSparkline = true,
+    this.heroTagPrefix = 'market',
   });
 
   final CoinEntity coin;
@@ -23,6 +24,7 @@ class CoinListTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onWatchlistTap;
   final bool showSparkline;
+  final String heroTagPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -48,27 +50,39 @@ class CoinListTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSizes.xxs + 2),
-              CoinAvatar(
-                imageUrl: coin.image,
-                symbol: coin.symbol,
-                size: 34,
+              Hero(
+                tag: '${heroTagPrefix}_coin_avatar_${coin.id}',
+                child: CoinAvatar(
+                  imageUrl: coin.image,
+                  symbol: coin.symbol,
+                  size: 34,
+                ),
               ),
               const SizedBox(width: AppSizes.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      coin.name,
+                    Text.rich(
+                      TextSpan(
+                        text: coin.symbol.toUpperCase(),
+                        style: textTheme.titleMedium?.copyWith(
+                          fontSize: AppSizes.fontMd,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: '/USDT',
+                            style: textTheme.labelSmall?.copyWith(fontSize: 10),
+                          ),
+                        ],
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontSize: AppSizes.fontMd,
-                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${coin.symbol.toUpperCase()} • ${AppFormatters.formatCompactCurrency(coin.marketCap)}',
+                      '${coin.name} • ${AppFormatters.formatCompactCurrency(coin.marketCap)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodySmall,
@@ -115,13 +129,19 @@ class CoinListTile extends StatelessWidget {
                   height: 32,
                 ),
                 iconSize: 20,
-                icon: Icon(
-                  isWatchlisted
-                      ? Icons.star_rounded
-                      : Icons.star_border_rounded,
-                  color: isWatchlisted
-                      ? AppColors.watchlistStar
-                      : textTheme.bodySmall?.color,
+                icon: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  transitionBuilder: (child, anim) =>
+                      ScaleTransition(scale: anim, child: child),
+                  child: Icon(
+                    isWatchlisted
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded,
+                    key: ValueKey(isWatchlisted),
+                    color: isWatchlisted
+                        ? AppColors.watchlistStar
+                        : textTheme.bodySmall?.color,
+                  ),
                 ),
               ),
             ],

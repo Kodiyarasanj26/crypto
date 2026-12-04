@@ -74,12 +74,14 @@ class WatchlistScreen extends StatelessWidget {
                     child: CoinListTile(
                       coin: coin,
                       isWatchlisted: true,
+                      heroTagPrefix: 'watchlist',
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => CoinDetailScreen(
                               coinId: coin.id,
                               initialCoin: coin,
+                              heroTagPrefix: 'watchlist',
                             ),
                           ),
                         );

@@ -9,6 +9,7 @@ import 'package:crypto_currency/data/repositories/watchlist_repository_impl.dart
 import 'package:crypto_currency/domain/repositories/market_repository.dart';
 import 'package:crypto_currency/domain/repositories/watchlist_repository.dart';
 import 'package:crypto_currency/presentation/blocs/coin_detail/coin_detail_bloc.dart';
+import 'package:crypto_currency/presentation/blocs/compare/compare_cubit.dart';
 import 'package:crypto_currency/presentation/blocs/market_stats/market_stats_bloc.dart';
 import 'package:crypto_currency/presentation/blocs/markets/markets_bloc.dart';
 import 'package:crypto_currency/presentation/blocs/theme/theme_cubit.dart';
@@ -93,6 +94,9 @@ Future<void> initDependencies() async {
   );
   sl.registerFactory<CoinDetailBloc>(
     () => CoinDetailBloc(marketRepository: sl<MarketRepository>()),
+  );
+  sl.registerFactory<CompareCubit>(
+    () => CompareCubit(marketRepository: sl<MarketRepository>()),
   );
   sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
 }

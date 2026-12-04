@@ -35,6 +35,12 @@ lib/
 
 ---
 
+## Highlights & Research Features
+- **Compare Assets (`CompareCoinsScreen`):** Side-by-side comparison of any two coins with a normalized `%` return overlay chart (`1D`–`1Y`), market cap multiplier, liquidity ratio (`Vol / MCap`), and ATH drawdown.
+- **Trading-Grade Charts:** Area + Moving Average and OHLC Candlestick modes (`1D`–`1Y`) with touch crosshair scrubbing and a 24h Low–High price range bar.
+
+---
+
 ## API Integration & Credential Security
 
 - **CoinGecko (`https://api.coingecko.com/api/v3`):** Market cap, rank, circulating/total/max supply, coin metadata, global stats, and charts.

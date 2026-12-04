@@ -11,32 +11,41 @@ import 'package:crypto_currency/presentation/blocs/coin_detail/coin_detail_state
 import 'package:crypto_currency/presentation/blocs/watchlist/watchlist_bloc.dart';
 import 'package:crypto_currency/presentation/blocs/watchlist/watchlist_event.dart';
 import 'package:crypto_currency/presentation/blocs/watchlist/watchlist_state.dart';
+import 'package:crypto_currency/presentation/screens/compare_coins_screen.dart';
+import 'package:crypto_currency/presentation/widgets/animated_entrance.dart';
 import 'package:crypto_currency/presentation/widgets/app_state_views.dart';
 import 'package:crypto_currency/presentation/widgets/coin_avatar.dart';
 import 'package:crypto_currency/presentation/widgets/interactive_price_chart.dart';
 import 'package:crypto_currency/presentation/widgets/metric_stat_card.dart';
 import 'package:crypto_currency/presentation/widgets/price_change_badge.dart';
+import 'package:crypto_currency/presentation/widgets/price_range_bar.dart';
 import 'package:crypto_currency/presentation/widgets/supply_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Coin Details view featuring interactive chart scrubbing, timeframe
-/// selectors, key market metrics, supply progress, and watchlist toggle.
+/// Coin Details view featuring interactive Area/Candle charts, 24h price range,
+/// key market metrics, supply progress, and watchlist toggle.
 class CoinDetailScreen extends StatelessWidget {
   const CoinDetailScreen({
     super.key,
     required this.coinId,
     this.initialCoin,
+    this.heroTagPrefix = 'market',
   });
 
   final String coinId;
   final CoinEntity? initialCoin;
+  final String heroTagPrefix;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<CoinDetailBloc>(
       create: (_) => sl<CoinDetailBloc>()..add(CoinDetailRequested(coinId)),
-      child: _CoinDetailView(coinId: coinId, initialCoin: initialCoin),
+      child: _CoinDetailView(
+        coinId: coinId,
+        initialCoin: initialCoin,
+        heroTagPrefix: heroTagPrefix,
+      ),
     );
   }
 }
@@ -45,10 +54,12 @@ class _CoinDetailView extends StatefulWidget {
   const _CoinDetailView({
     required this.coinId,
     required this.initialCoin,
+    required this.heroTagPrefix,
   });
 
   final String coinId;
   final CoinEntity? initialCoin;
+  final String heroTagPrefix;
 
   @override
   State<_CoinDetailView> createState() => _CoinDetailViewState();
@@ -70,10 +81,14 @@ class _CoinDetailViewState extends State<_CoinDetailView> {
             title: Row(
               children: [
                 if (displayCoin != null) ...[
-                  CoinAvatar(
-                    imageUrl: displayCoin.image,
-                    symbol: displayCoin.symbol,
-                    size: AppSizes.coinIconSm,
+                  Hero(
+                    tag:
+                        '${widget.heroTagPrefix}_coin_avatar_${displayCoin.id}',
+                    child: CoinAvatar(
+                      imageUrl: displayCoin.image,
+                      symbol: displayCoin.symbol,
+                      size: AppSizes.coinIconSm,
+                    ),
                   ),
                   const SizedBox(width: AppSizes.xs),
                 ],
@@ -88,6 +103,15 @@ class _CoinDetailViewState extends State<_CoinDetailView> {
               ],
             ),
             actions: [
+              if (displayCoin != null)
+                IconButton(
+                  onPressed: () => CompareCoinsScreen.open(
+                    context,
+                    initialCoinA: displayCoin,
+                  ),
+                  tooltip: AppStrings.compareTitle,
+                  icon: const Icon(Icons.compare_arrows_rounded),
+                ),
               BlocBuilder<WatchlistBloc, WatchlistState>(
                 builder: (context, watchState) {
                   final saved = watchState.isSaved(widget.coinId);
@@ -184,96 +208,141 @@ class _CoinDetailViewState extends State<_CoinDetailView> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
-                child: Text(
-                  AppFormatters.formatPrice(activePrice),
-                  style: textTheme.headlineLarge,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 160),
+                  layoutBuilder: (currentChild, previousChildren) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: currentChild,
+                  ),
+                  child: Text(
+                    AppFormatters.formatPrice(activePrice),
+                    key: ValueKey(activePrice),
+                    style: textTheme.headlineLarge,
+                  ),
                 ),
               ),
               PriceChangeBadge(percentage: coin.priceChangePercentage24h),
             ],
           ),
           const SizedBox(height: AppSizes.lg),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSizes.md),
-              child: state.status == CoinDetailStatus.loading &&
-                      state.chartPoints.isEmpty
-                  ? const SizedBox(
-                      height: AppSizes.chartHeight + 48,
-                      child: Center(
-                        child: CircularProgressIndicator.adaptive(),
+          AnimatedEntrance(
+            delayMs: 40,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSizes.md),
+                child: state.status == CoinDetailStatus.loading &&
+                        state.chartPoints.isEmpty
+                    ? const SizedBox(
+                        height: AppSizes.chartHeight + 80,
+                        child: Center(
+                          child: CircularProgressIndicator.adaptive(),
+                        ),
+                      )
+                    : InteractivePriceChart(
+                        points: state.chartPoints,
+                        selectedTimeframe: state.timeframe,
+                        isLoading: state.isChartLoading,
+                        onTimeframeSelected: (tf) {
+                          setState(() => _scrubbedPoint = null);
+                          context
+                              .read<CoinDetailBloc>()
+                              .add(CoinChartTimeframeChanged(tf));
+                        },
+                        onPointScrubbed: (point) {
+                          if (_scrubbedPoint != point) {
+                            setState(() => _scrubbedPoint = point);
+                          }
+                        },
                       ),
-                    )
-                  : InteractivePriceChart(
-                      points: state.chartPoints,
-                      selectedTimeframe: state.timeframe,
-                      isLoading: state.isChartLoading,
-                      onTimeframeSelected: (tf) {
-                        setState(() => _scrubbedPoint = null);
-                        context
-                            .read<CoinDetailBloc>()
-                            .add(CoinChartTimeframeChanged(tf));
-                      },
-                      onPointScrubbed: (point) {
-                        if (_scrubbedPoint != point) {
-                          setState(() => _scrubbedPoint = point);
-                        }
-                      },
-                    ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSizes.md),
+          AnimatedEntrance(
+            delayMs: 90,
+            child: PriceRangeBar(
+              low24h: coin.low24h,
+              high24h: coin.high24h,
+              currentPrice: coin.currentPrice,
             ),
           ),
           const SizedBox(height: AppSizes.lg),
           Text(AppStrings.marketStatsSection, style: textTheme.titleLarge),
           const SizedBox(height: AppSizes.sm),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: AppSizes.sm,
-            crossAxisSpacing: AppSizes.sm,
-            childAspectRatio: 1.85,
-            children: [
-              MetricStatCard(
-                label: AppStrings.marketCap,
-                value: AppFormatters.formatCompactCurrency(coin.marketCap),
-                icon: Icons.account_balance_wallet_outlined,
-              ),
-              MetricStatCard(
-                label: AppStrings.volume24h,
-                value: AppFormatters.formatCompactCurrency(coin.totalVolume),
-                icon: Icons.bar_chart_rounded,
-              ),
-              MetricStatCard(
-                label: AppStrings.high24h,
-                value: AppFormatters.formatPrice(coin.high24h),
-                icon: Icons.trending_up_rounded,
-              ),
-              MetricStatCard(
-                label: AppStrings.low24h,
-                value: AppFormatters.formatPrice(coin.low24h),
-                icon: Icons.trending_down_rounded,
-              ),
-              MetricStatCard(
-                label: AppStrings.allTimeHigh,
-                value: AppFormatters.formatPrice(coin.ath),
-                icon: Icons.emoji_events_outlined,
-              ),
-              MetricStatCard(
-                label: AppStrings.allTimeLow,
-                value: AppFormatters.formatPrice(coin.atl),
-                icon: Icons.south_east_rounded,
-              ),
-            ],
+          AnimatedEntrance(
+            delayMs: 140,
+            child: GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: AppSizes.sm,
+              crossAxisSpacing: AppSizes.sm,
+              childAspectRatio: 1.85,
+              children: [
+                MetricStatCard(
+                  label: AppStrings.marketCap,
+                  value: AppFormatters.formatCompactCurrency(coin.marketCap),
+                  icon: Icons.account_balance_wallet_outlined,
+                ),
+                MetricStatCard(
+                  label: AppStrings.volume24h,
+                  value: AppFormatters.formatCompactCurrency(coin.totalVolume),
+                  icon: Icons.bar_chart_rounded,
+                ),
+                MetricStatCard(
+                  label: AppStrings.high24h,
+                  value: AppFormatters.formatPrice(coin.high24h),
+                  icon: Icons.trending_up_rounded,
+                ),
+                MetricStatCard(
+                  label: AppStrings.low24h,
+                  value: AppFormatters.formatPrice(coin.low24h),
+                  icon: Icons.trending_down_rounded,
+                ),
+                MetricStatCard(
+                  label: AppStrings.allTimeHigh,
+                  value: AppFormatters.formatPrice(coin.ath),
+                  icon: Icons.emoji_events_outlined,
+                ),
+                MetricStatCard(
+                  label: AppStrings.allTimeLow,
+                  value: AppFormatters.formatPrice(coin.atl),
+                  icon: Icons.south_east_rounded,
+                ),
+                MetricStatCard(
+                  label: AppStrings.liquidityRatio,
+                  value: AppFormatters.formatPercentage(
+                    coin.marketCap > 0
+                        ? (coin.totalVolume / coin.marketCap) * 100
+                        : 0,
+                    includeSign: false,
+                  ),
+                  icon: Icons.water_drop_outlined,
+                ),
+                MetricStatCard(
+                  label: AppStrings.fromAth,
+                  value: AppFormatters.formatPercentage(
+                    coin.ath > 0
+                        ? ((coin.currentPrice - coin.ath) / coin.ath) * 100
+                        : 0,
+                  ),
+                  icon: Icons.speed_rounded,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSizes.lg),
           Text(AppStrings.supplySection, style: textTheme.titleLarge),
           const SizedBox(height: AppSizes.sm),
-          SupplyProgressBar(
-            symbol: coin.symbol,
-            circulatingSupply: coin.circulatingSupply,
-            totalSupply: coin.totalSupply,
-            maxSupply: coin.maxSupply,
-            progress: coin.supplyProgress,
+          AnimatedEntrance(
+            delayMs: 180,
+            child: SupplyProgressBar(
+              symbol: coin.symbol,
+              circulatingSupply: coin.circulatingSupply,
+              totalSupply: coin.totalSupply,
+              maxSupply: coin.maxSupply,
+              progress: coin.supplyProgress,
+            ),
           ),
           const SizedBox(height: AppSizes.lg),
           Text(

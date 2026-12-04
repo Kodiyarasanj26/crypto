@@ -26,6 +26,9 @@ abstract final class AppStrings {
 
   // Coin Detail Screen
   static const String marketStatsSection = 'Market Statistics';
+  static const String range24hSection = '24h Price Range';
+  static const String chartLineMode = 'Area';
+  static const String chartCandleMode = 'Candles';
   static const String supplySection = 'Supply Breakdown';
   static const String aboutSection = 'About';
   static const String marketCap = 'Market Cap';
@@ -85,4 +88,12 @@ abstract final class AppStrings {
   static const String close = 'Close';
   static const String apiKeySavedMessage = 'Binance API key encrypted & saved';
   static const String apiKeyRemovedMessage = 'Binance API key removed';
+
+  // Coin Compare & Research Signals
+  static const String compareTitle = 'Compare Assets';
+  static const String compareSubtitle = 'Normalized % performance & research metrics';
+  static const String selectCoinHint = 'Select coin';
+  static const String vsLabel = 'VS';
+  static const String liquidityRatio = 'Vol / MCap';
+  static const String fromAth = 'From ATH';
 }

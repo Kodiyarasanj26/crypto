@@ -2,7 +2,8 @@ import 'package:crypto_currency/core/constants/app_colors.dart';
 import 'package:crypto_currency/core/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
 
-/// Centralized Material 3 light and dark themes built from [AppColors] & [AppSizes].
+/// Centralized Material 3 light and dark terminal themes built from
+/// [AppColors] and [AppSizes].
 abstract final class AppTheme {
   static ThemeData get darkTheme => _buildTheme(Brightness.dark);
 
@@ -21,11 +22,13 @@ abstract final class AppTheme {
         isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textSecondary =
         isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final accent = isDark ? AppColors.primary : AppColors.accentBlue;
+    final onAccent = isDark ? AppColors.primaryInk : Colors.white;
 
     final colorScheme = ColorScheme(
       brightness: brightness,
-      primary: AppColors.primary,
-      onPrimary: Colors.white,
+      primary: accent,
+      onPrimary: onAccent,
       secondary: AppColors.secondary,
       onSecondary: Colors.white,
       error: AppColors.bearish,
@@ -35,6 +38,8 @@ abstract final class AppTheme {
       surfaceContainerHighest: surfaceElevated,
       outline: border,
     );
+
+    const tabularFigures = [FontFeature.tabularFigures()];
 
     return ThemeData(
       useMaterial3: true,
@@ -88,30 +93,28 @@ abstract final class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.radiusMd),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: accent, width: 1.5),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
-        indicatorColor: AppColors.primary.withValues(alpha: 0.16),
+        indicatorColor: accent.withValues(alpha: 0.18),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontSize: AppSizes.fontSm,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? AppColors.primary : textSecondary,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? accent : textSecondary,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return IconThemeData(
-            color: selected ? AppColors.primary : textSecondary,
-          );
+          return IconThemeData(color: selected ? accent : textSecondary);
         }),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: surfaceElevated,
-        selectedColor: AppColors.primary.withValues(alpha: 0.18),
+        selectedColor: accent.withValues(alpha: 0.18),
         side: BorderSide(color: border),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.radiusFull),
@@ -119,21 +122,33 @@ abstract final class AppTheme {
         labelStyle: TextStyle(
           color: textPrimary,
           fontSize: AppSizes.fontSm,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: onAccent,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizes.radiusSm + 2),
+          ),
         ),
       ),
       textTheme: TextTheme(
         headlineLarge: TextStyle(
           fontSize: AppSizes.fontHero,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
           color: textPrimary,
-          letterSpacing: -0.5,
+          letterSpacing: -0.6,
+          fontFeatures: tabularFigures,
         ),
         headlineMedium: TextStyle(
           fontSize: AppSizes.fontXxl,
           fontWeight: FontWeight.w700,
           color: textPrimary,
           letterSpacing: -0.4,
+          fontFeatures: tabularFigures,
         ),
         titleLarge: TextStyle(
           fontSize: AppSizes.fontXl,
@@ -144,6 +159,7 @@ abstract final class AppTheme {
           fontSize: AppSizes.fontLg,
           fontWeight: FontWeight.w600,
           color: textPrimary,
+          fontFeatures: tabularFigures,
         ),
         bodyLarge: TextStyle(
           fontSize: AppSizes.fontMd,

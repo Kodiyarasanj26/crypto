@@ -100,11 +100,11 @@ class _StatsContent extends StatelessWidget {
           const SizedBox(height: AppSizes.lg),
           Text(AppStrings.topGainers, style: textTheme.titleLarge),
           const SizedBox(height: AppSizes.sm),
-          _MoverList(coins: stats.topGainers),
+          _MoverList(coins: stats.topGainers, heroTagPrefix: 'gainer'),
           const SizedBox(height: AppSizes.lg),
           Text(AppStrings.topLosers, style: textTheme.titleLarge),
           const SizedBox(height: AppSizes.sm),
-          _MoverList(coins: stats.topLosers),
+          _MoverList(coins: stats.topLosers, heroTagPrefix: 'loser'),
           const SizedBox(height: AppSizes.xl),
         ],
       ),
@@ -206,9 +206,13 @@ class _LegendItem extends StatelessWidget {
 }
 
 class _MoverList extends StatelessWidget {
-  const _MoverList({required this.coins});
+  const _MoverList({
+    required this.coins,
+    required this.heroTagPrefix,
+  });
 
   final List<CoinEntity> coins;
+  final String heroTagPrefix;
 
   @override
   Widget build(BuildContext context) {
@@ -222,12 +226,14 @@ class _MoverList extends StatelessWidget {
                 coin: coin,
                 isWatchlisted: watchState.isSaved(coin.id),
                 showSparkline: false,
+                heroTagPrefix: heroTagPrefix,
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => CoinDetailScreen(
                         coinId: coin.id,
                         initialCoin: coin,
+                        heroTagPrefix: heroTagPrefix,
                       ),
                     ),
                   );

@@ -2,7 +2,7 @@ import 'package:crypto_currency/core/constants/app_colors.dart';
 import 'package:crypto_currency/core/constants/app_sizes.dart';
 import 'package:flutter/material.dart';
 
-/// Lightweight 7-day trend sparkline painted directly on Canvas for 60fps lists.
+/// 7-day trend sparkline with soft gradient area fill painted on Canvas.
 class SparklineChart extends StatelessWidget {
   const SparklineChart({
     super.key,
@@ -51,17 +51,36 @@ class _SparklinePainter extends CustomPainter {
     final maxVal = prices.reduce((a, b) => a > b ? a : b);
     final range = (maxVal - minVal) == 0 ? 1.0 : (maxVal - minVal);
 
-    final path = Path();
+    final linePath = Path();
+    final areaPath = Path();
+
     for (int i = 0; i < prices.length; i++) {
       final x = (i / (prices.length - 1)) * size.width;
       final normalizedY = (prices[i] - minVal) / range;
       final y = size.height - (normalizedY * (size.height - 4)) - 2;
       if (i == 0) {
-        path.moveTo(x, y);
+        linePath.moveTo(x, y);
+        areaPath.moveTo(x, size.height);
+        areaPath.lineTo(x, y);
       } else {
-        path.lineTo(x, y);
+        linePath.lineTo(x, y);
+        areaPath.lineTo(x, y);
       }
     }
+
+    areaPath.lineTo(size.width, size.height);
+    areaPath.close();
+
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          color.withValues(alpha: 0.24),
+          color.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..style = PaintingStyle.fill;
 
     final strokePaint = Paint()
       ..color = color
@@ -70,7 +89,8 @@ class _SparklinePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    canvas.drawPath(path, strokePaint);
+    canvas.drawPath(areaPath, fillPaint);
+    canvas.drawPath(linePath, strokePaint);
   }
 
   @override

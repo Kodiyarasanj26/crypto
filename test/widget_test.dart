@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:crypto_currency/core/constants/app_strings.dart';
 import 'package:crypto_currency/core/theme/app_theme.dart';
+import 'package:crypto_currency/domain/entities/chart_point_entity.dart';
 import 'package:crypto_currency/domain/entities/coin_entity.dart';
 import 'package:crypto_currency/domain/entities/market_query.dart';
 import 'package:crypto_currency/domain/repositories/market_repository.dart';
@@ -12,6 +13,7 @@ import 'package:crypto_currency/presentation/blocs/watchlist/watchlist_event.dar
 import 'package:crypto_currency/presentation/blocs/watchlist/watchlist_state.dart';
 import 'package:crypto_currency/presentation/screens/markets_screen.dart';
 import 'package:crypto_currency/presentation/screens/watchlist_screen.dart';
+import 'package:crypto_currency/presentation/widgets/interactive_price_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,8 +83,10 @@ void main() {
     );
 
     await tester.pumpWidget(wrap(const MarketsScreen()));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Bitcoin'), findsOneWidget);
+    expect(find.text('BTC/USDT'), findsOneWidget);
+    expect(find.textContaining('Bitcoin'), findsOneWidget);
     expect(find.text('\$95,420.15'), findsOneWidget);
     expect(find.text('2.30%'), findsOneWidget);
 
@@ -151,5 +155,43 @@ void main() {
         ),
       ),
     ).called(1);
+  });
+
+  testWidgets('InteractivePriceChart switches between Area and Candles modes',
+      (tester) async {
+    final points = List.generate(
+      24,
+      (i) => ChartPointEntity(
+        timestampMs: 1700000000000 + i * 3600000,
+        price: 94000 + (i * 120) + (i.isEven ? 240.0 : -110.0),
+      ),
+    );
+
+    ChartTimeframe selected = ChartTimeframe.day7;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.darkTheme,
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: InteractivePriceChart(
+              points: points,
+              selectedTimeframe: selected,
+              onTimeframeSelected: (tf) => selected = tf,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.chartLineMode), findsOneWidget);
+    expect(find.text(AppStrings.chartCandleMode), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.chartCandleMode));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('1M'));
+    expect(selected, ChartTimeframe.day30);
   });
 }

@@ -13,6 +13,7 @@ import 'package:crypto_currency/presentation/blocs/watchlist/watchlist_bloc.dart
 import 'package:crypto_currency/presentation/blocs/watchlist/watchlist_event.dart';
 import 'package:crypto_currency/presentation/blocs/watchlist/watchlist_state.dart';
 import 'package:crypto_currency/presentation/screens/coin_detail_screen.dart';
+import 'package:crypto_currency/presentation/widgets/animated_entrance.dart';
 import 'package:crypto_currency/presentation/widgets/app_state_views.dart';
 import 'package:crypto_currency/presentation/widgets/coin_list_tile.dart';
 import 'package:flutter/material.dart';
@@ -193,36 +194,68 @@ class _MarketsScreenState extends State<MarketsScreen> {
   }
 
   Widget _buildCoinList(BuildContext context, MarketsState marketState) {
+    final textTheme = Theme.of(context).textTheme;
     return BlocBuilder<WatchlistBloc, WatchlistState>(
       builder: (context, watchState) {
-        return RefreshIndicator(
-          onRefresh: () async {
-            context.read<MarketsBloc>().add(const MarketsRefreshed());
-          },
-          child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.md,
-              AppSizes.xs,
-              AppSizes.md,
-              AppSizes.lg,
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSizes.lg,
+                vertical: AppSizes.xxs,
+              ),
+              child: Row(
+                children: [
+                  Text('#', style: textTheme.labelSmall),
+                  const SizedBox(width: AppSizes.md),
+                  Expanded(
+                    child: Text('Pair / Cap', style: textTheme.labelSmall),
+                  ),
+                  Text('7D', style: textTheme.labelSmall),
+                  const SizedBox(width: AppSizes.xl),
+                  Text('Last Price', style: textTheme.labelSmall),
+                  const SizedBox(width: AppSizes.lg),
+                ],
+              ),
             ),
-            itemCount: marketState.coins.length,
-            separatorBuilder: (_, __) => const SizedBox(height: AppSizes.xs),
-            itemBuilder: (context, index) {
-              final coin = marketState.coins[index];
-              final isSaved = watchState.isSaved(coin.id);
-              return CoinListTile(
-                coin: coin,
-                isWatchlisted: isSaved,
-                onTap: () => _openCoinDetail(coin),
-                onWatchlistTap: () {
-                  context
-                      .read<WatchlistBloc>()
-                      .add(WatchlistToggled(coin.id));
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  context.read<MarketsBloc>().add(const MarketsRefreshed());
                 },
-              );
-            },
-          ),
+                child: ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.md,
+                    AppSizes.xxs,
+                    AppSizes.md,
+                    AppSizes.lg,
+                  ),
+                  itemCount: marketState.coins.length,
+                  separatorBuilder: (_, __) =>
+                      const SizedBox(height: AppSizes.xs),
+                  itemBuilder: (context, index) {
+                    final coin = marketState.coins[index];
+                    final isSaved = watchState.isSaved(coin.id);
+                    return AnimatedEntrance(
+                      delayMs: (index * 25).clamp(0, 220),
+                      offsetY: 10,
+                      child: CoinListTile(
+                        coin: coin,
+                        isWatchlisted: isSaved,
+                        heroTagPrefix: 'market',
+                        onTap: () => _openCoinDetail(coin),
+                        onWatchlistTap: () {
+                          context
+                              .read<WatchlistBloc>()
+                              .add(WatchlistToggled(coin.id));
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
